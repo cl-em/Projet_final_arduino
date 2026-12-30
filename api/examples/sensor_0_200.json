@@ -1,0 +1,23 @@
+{
+  "id": 0,
+  "type": "light",
+  "name": "Luminosité",
+  "unit": "lux",
+  "pin": 32,
+  "pos": 32,
+  "valid": true,
+  "status": "ok",
+  "min_threshold": 0.0,
+  "max_threshold": 100000.0,
+  "value": 512.45,
+  "val": 512.45,
+  "measured_at_ms": 45100,
+  "age_ms": 110,
+  "measured_at": "2026-12-30T14:52:10Z",
+  "stats": {
+    "has_data": true,
+    "samples": 90,
+    "min": 84.12,
+    "max": 642.8
+  }
+}

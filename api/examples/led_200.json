@@ -1,0 +1,10 @@
+{
+  "on": true,
+  "status": 1,
+  "mode": "manual",
+  "pin": 2,
+  "pos": 2,
+  "last_source": "api",
+  "updated_at_ms": 48200,
+  "updated_at": "2026-12-30T14:52:13Z"
+}

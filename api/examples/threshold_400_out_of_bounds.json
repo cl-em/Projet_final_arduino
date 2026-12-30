@@ -1,0 +1,8 @@
+{
+  "status": 400,
+  "error": "threshold_out_of_bounds",
+  "message": "Valeur de seuil hors bornes pour le capteur Luminosite (attendu entre 0.0 et 100000.0 lux).",
+  "min": 0.0,
+  "max": 100000.0,
+  "unit": "lux"
+}

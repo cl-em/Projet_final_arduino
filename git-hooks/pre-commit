@@ -1,0 +1,8 @@
+#!/bin/sh
+# Empeche tout commit accidentel contenant des identifiants Wi-Fi secrets
+if git diff --cached --name-only | grep -E '^src/config/(wifi_config|wifiConfig)\.h$'; then
+  echo "ERREUR : Ne committez jamais src/config/wifi_config.h (secrets Wi-Fi interdits dans Git)."
+  echo "Utilisez src/config/wifi_config.example.h comme modele sans secret."
+  exit 1
+fi
+exit 0

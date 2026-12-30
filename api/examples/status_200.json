@@ -1,0 +1,69 @@
+{
+  "clock": {
+    "uptime_ms": 52600,
+    "clock_synced": true,
+    "timestamp": "2026-12-30T14:52:17Z"
+  },
+  "led": {
+    "on": true,
+    "status": 1,
+    "mode": "auto",
+    "pin": 2,
+    "pos": 2,
+    "last_source": "threshold",
+    "updated_at_ms": 52410,
+    "updated_at": "2026-12-30T14:52:17Z"
+  },
+  "threshold": {
+    "configured": true,
+    "enabled": true,
+    "mode": "auto",
+    "led_on": true,
+    "updated_at_ms": 52400,
+    "updated_at": "2026-12-30T14:52:17Z",
+    "sensor_id": 0,
+    "sensor_name": "Luminosité",
+    "unit": "lux",
+    "threshold": 300.0,
+    "condition": "lt",
+    "hysteresis": 5.0,
+    "sensor": 0,
+    "val": 300.0
+  },
+  "sensors": [
+    {
+      "id": 0,
+      "type": "light",
+      "name": "Luminosité",
+      "unit": "lux",
+      "pin": 32,
+      "pos": 32,
+      "valid": true,
+      "status": "ok",
+      "min_threshold": 0.0,
+      "max_threshold": 100000.0,
+      "value": 142.8,
+      "val": 142.8,
+      "measured_at_ms": 52500,
+      "age_ms": 100,
+      "measured_at": "2026-12-30T14:52:17Z"
+    },
+    {
+      "id": 1,
+      "type": "temperature",
+      "name": "Température",
+      "unit": "°C",
+      "pin": 33,
+      "pos": 33,
+      "valid": true,
+      "status": "ok",
+      "min_threshold": -40.0,
+      "max_threshold": 125.0,
+      "value": 22.84,
+      "val": 22.84,
+      "measured_at_ms": 52502,
+      "age_ms": 98,
+      "measured_at": "2026-12-30T14:52:17Z"
+    }
+  ]
+}

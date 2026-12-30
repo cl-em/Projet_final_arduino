@@ -1,0 +1,601 @@
+openapi: 3.1.0
+info:
+  title: API REST Embarquée — TTGO T-Display IoT Supervision (HAI912I)
+  version: 1.0.0
+  description: |
+    Contrat d'API REST du micrologiciel embarqué sur carte LilyGO TTGO T-Display (ESP32)
+    pour le projet final HAI912I (2026–2027) du groupe CANI-JOIGNEAULT-HALABLIAN.
+    Toutes les réponses renvoient du JSON UTF-8 (`application/json; charset=utf-8`)
+    accompagné des en-têtes CORS (`Access-Control-Allow-Origin: *`, réponses `204 No Content`
+    aux requêtes préalables `OPTIONS`).
+servers:
+  - url: http://192.168.4.1
+    description: Mode Point d'Accès autonome de la carte (SoftAP TTGO-IoT-AP)
+  - url: http://ttgo.local
+    description: Résolution locale mDNS (sur le même réseau Wi-Fi)
+  - url: http://192.168.1.50
+    description: Exemple d'adresse IP locale attribuée par routeur ou partage de connexion
+
+paths:
+  /api/info:
+    get:
+      summary: Métadonnées système, réseau, horloge et auto-documentation des routes
+      operationId: getBoardInfo
+      responses:
+        '200':
+          description: Informations de la carte et liste des endpoints exposés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoardInfo'
+
+  /api/status:
+    get:
+      summary: Instantané complet atomique (horloge, capteurs, LED et seuil)
+      operationId: getGlobalStatus
+      responses:
+        '200':
+          description: État complet de la carte en une seule requête HTTP
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GlobalStatus'
+
+  /api/sensors:
+    get:
+      summary: Découvrir et lire les capteurs connectés à la carte
+      operationId: listSensors
+      parameters:
+        - name: id
+          in: query
+          required: false
+          description: Filtre optionnel sur un identifiant unique de capteur
+          schema:
+            type: integer
+            minimum: 0
+        - name: ids
+          in: query
+          required: false
+          description: Filtre optionnel sur une liste d'identifiants séparés par des virgules (ex. "0,1")
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Liste des capteurs avec leurs mesures datées et indicateurs de validité
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SensorListResponse'
+        '400':
+          description: Paramètre de requête mal formé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Capteur demandé via ?id inexistant
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+  /api/sensors/{id}:
+    get:
+      summary: Récupérer le détail, la mesure datée et les statistiques d'un capteur spécifique
+      operationId: getSensorById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identifiant entier du capteur (0 = Luminosité, 1 = Température)
+          schema:
+            type: integer
+            minimum: 0
+      responses:
+        '200':
+          description: Détail complet du capteur
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SensorDetail'
+        '400':
+          description: Identifiant de chemin non entier ou négatif
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Aucun capteur ne correspond à cet identifiant
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+  /api/sensors/{id}/history:
+    get:
+      summary: Historique circulaire autonome des mesures collectées par la carte (Bonus G1)
+      operationId: getSensorHistory
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 0
+        - name: since_ms
+          in: query
+          required: false
+          description: Filtrer les mesures dont measured_at_ms >= since_ms
+          schema:
+            type: integer
+            minimum: 0
+        - name: limit
+          in: query
+          required: false
+          description: Nombre maximal de points récents à retourner (1..360, défaut 120)
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 360
+      responses:
+        '200':
+          description: Série chronologique bornée des mesures enregistrées sur la carte
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SensorHistoryResponse'
+        '400':
+          description: Paramètre invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Capteur inconnu
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+  /api/led:
+    get:
+      summary: Lire l'état actuel et le mode de pilotage (manual / auto) de la LED
+      operationId: getLedState
+      responses:
+        '200':
+          description: État courant confirmé de la LED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LedState'
+    put:
+      summary: Commander l'état de la LED de manière idempotente (bascule en mode manuel)
+      operationId: setLedState
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LedCommandRequest'
+      responses:
+        '200':
+          description: Commande exécutée et nouvel état confirmé par la carte
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LedState'
+        '400':
+          description: Corps JSON manquant, mal formé ou type invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+  /api/led/on:
+    post:
+      summary: Allumer la LED (commande idempotente, passe en mode manuel)
+      operationId: turnLedOn
+      responses:
+        '200':
+          description: LED allumée, état confirmé renvoyé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LedState'
+
+  /api/led/off:
+    post:
+      summary: Éteindre la LED (commande idempotente, passe en mode manuel)
+      operationId: turnLedOff
+      responses:
+        '200':
+          description: LED éteinte, état confirmé renvoyé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LedState'
+
+  /api/led/toggle:
+    post:
+      summary: Inverser l'état de la LED (commande non idempotente, passe en mode manuel)
+      operationId: toggleLed
+      responses:
+        '200':
+          description: État de la LED inversé et confirmé par la carte
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LedState'
+
+  /api/threshold:
+    get:
+      summary: Lire la configuration courante du seuil automatique
+      operationId: getThreshold
+      responses:
+        '200':
+          description: Configuration active ou désactivée du seuil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThresholdState'
+    put:
+      summary: Configurer et valider un seuil de fonctionnement automatique de la LED
+      operationId: setThreshold
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ThresholdUpsertRequest'
+      responses:
+        '200':
+          description: Seuil validé, appliqué et confirmé par la carte
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThresholdState'
+        '400':
+          description: Seuil hors bornes physiques, condition invalide ou JSON mal formé (configuration précédente conservée)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThresholdBoundsError'
+        '404':
+          description: Capteur ciblé inexistant
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    delete:
+      summary: Désactiver et supprimer le seuil automatique (retour au mode manuel)
+      operationId: deleteThreshold
+      responses:
+        '200':
+          description: Seuil supprimé et retour en mode manuel confirmé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThresholdState'
+
+components:
+  schemas:
+    ClockInfo:
+      type: object
+      required: [uptime_ms, clock_synced, timestamp]
+      properties:
+        uptime_ms:
+          type: integer
+          minimum: 0
+          description: Temps écoulé depuis le démarrage de l'ESP32 en millisecondes (monotone 64 bits)
+        clock_synced:
+          type: boolean
+          description: Vrai si l'horloge UTC a été synchronisée par NTP
+        timestamp:
+          type: ['string', 'null']
+          format: date-time
+          description: Date UTC ISO-8601 si clock_synced vaut true, sinon null
+
+    Sensor:
+      type: object
+      required:
+        - id
+        - type
+        - name
+        - unit
+        - pin
+        - valid
+        - status
+        - min_threshold
+        - max_threshold
+        - value
+        - measured_at_ms
+        - age_ms
+        - measured_at
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          description: Identifiant machine du type ("light", "temperature", ou autre type futur)
+        name:
+          type: string
+        unit:
+          type: string
+        pin:
+          type: integer
+        pos:
+          type: integer
+        valid:
+          type: boolean
+          description: Faux si le capteur est débranché, en cours d'initialisation ou hors plage (S3)
+        status:
+          type: string
+          enum: [initializing, ok, unavailable, out_of_range]
+        min_threshold:
+          type: number
+        max_threshold:
+          type: number
+        value:
+          type: ['number', 'null']
+          description: Valeur mesurée, ou null si valid vaut false (jamais un faux 0)
+        val:
+          type: ['number', 'null']
+        measured_at_ms:
+          type: integer
+        age_ms:
+          type: integer
+        measured_at:
+          type: ['string', 'null']
+          format: date-time
+
+    SensorDetail:
+      allOf:
+        - $ref: '#/components/schemas/Sensor'
+        - type: object
+          required: [stats]
+          properties:
+            stats:
+              type: object
+              required: [has_data, samples, min, max]
+              properties:
+                has_data:
+                  type: boolean
+                samples:
+                  type: integer
+                min:
+                  type: ['number', 'null']
+                max:
+                  type: ['number', 'null']
+
+    SensorListResponse:
+      type: object
+      required: [clock, sensors]
+      properties:
+        clock:
+          $ref: '#/components/schemas/ClockInfo'
+        sensors:
+          type: array
+          items:
+            $ref: '#/components/schemas/Sensor'
+
+    HistoryPoint:
+      type: object
+      required: [valid, value, measured_at_ms, measured_at]
+      properties:
+        valid:
+          type: boolean
+        value:
+          type: ['number', 'null']
+        measured_at_ms:
+          type: integer
+        measured_at:
+          type: ['string', 'null']
+          format: date-time
+
+    SensorHistoryResponse:
+      type: object
+      required:
+        - sensor_id
+        - type
+        - unit
+        - sample_interval_ms
+        - buffer_capacity
+        - total_buffered
+        - returned_count
+        - clock
+        - points
+      properties:
+        sensor_id:
+          type: integer
+        type:
+          type: string
+        unit:
+          type: string
+        sample_interval_ms:
+          type: integer
+        buffer_capacity:
+          type: integer
+        total_buffered:
+          type: integer
+        returned_count:
+          type: integer
+        clock:
+          $ref: '#/components/schemas/ClockInfo'
+        points:
+          type: array
+          items:
+            $ref: '#/components/schemas/HistoryPoint'
+
+    LedState:
+      type: object
+      required: [on, status, mode, pin, last_source, updated_at_ms, updated_at]
+      properties:
+        on:
+          type: boolean
+        status:
+          type: integer
+          enum: [0, 1]
+        mode:
+          type: string
+          enum: [manual, auto]
+        pin:
+          type: integer
+        pos:
+          type: integer
+        last_source:
+          type: string
+          enum: [init, api, threshold, button]
+        updated_at_ms:
+          type: integer
+        updated_at:
+          type: ['string', 'null']
+          format: date-time
+
+    LedCommandRequest:
+      type: object
+      properties:
+        on:
+          type: boolean
+          description: État cible idempotent (true = allumer, false = éteindre)
+        action:
+          type: string
+          enum: [on, off, toggle]
+          description: Alternative explicite par nom d'action
+
+    ThresholdState:
+      type: object
+      required:
+        - configured
+        - enabled
+        - mode
+        - led_on
+        - updated_at_ms
+        - updated_at
+        - sensor_id
+        - threshold
+        - condition
+        - hysteresis
+      properties:
+        configured:
+          type: boolean
+        enabled:
+          type: boolean
+        mode:
+          type: string
+          enum: [manual, auto]
+        led_on:
+          type: boolean
+        updated_at_ms:
+          type: integer
+        updated_at:
+          type: ['string', 'null']
+          format: date-time
+        sensor_id:
+          type: ['integer', 'null']
+        sensor_name:
+          type: ['string', 'null']
+        unit:
+          type: ['string', 'null']
+        threshold:
+          type: ['number', 'null']
+        condition:
+          type: ['string', 'null']
+          enum: [gt, lt, cross, null]
+        hysteresis:
+          type: number
+
+    ThresholdUpsertRequest:
+      type: object
+      required: [sensor_id, threshold, condition]
+      properties:
+        sensor_id:
+          type: integer
+          minimum: 0
+        threshold:
+          type: number
+        condition:
+          type: string
+          enum: [gt, lt, cross]
+        enabled:
+          type: boolean
+          default: true
+        hysteresis:
+          type: number
+          minimum: 0
+          default: 0
+
+    BoardInfo:
+      type: object
+      required: [name, version, board, hostname, network_mode, ip, clock, routes]
+      properties:
+        name:
+          type: string
+        version:
+          type: string
+        board:
+          type: string
+        hostname:
+          type: string
+        network_mode:
+          type: string
+          enum: [STA, AP, DISCONNECTED]
+        ssid:
+          type: string
+        ip:
+          type: string
+        rssi_dbm:
+          type: integer
+        free_heap_bytes:
+          type: integer
+        clock:
+          $ref: '#/components/schemas/ClockInfo'
+        routes:
+          type: array
+          items:
+            type: object
+            required: [method, path, description]
+            properties:
+              method:
+                type: string
+              path:
+                type: string
+              description:
+                type: string
+
+    GlobalStatus:
+      type: object
+      required: [clock, led, threshold, sensors]
+      properties:
+        clock:
+          $ref: '#/components/schemas/ClockInfo'
+        led:
+          $ref: '#/components/schemas/LedState'
+        threshold:
+          $ref: '#/components/schemas/ThresholdState'
+        sensors:
+          type: array
+          items:
+            $ref: '#/components/schemas/Sensor'
+
+    ApiError:
+      type: object
+      required: [status, error, message]
+      properties:
+        status:
+          type: integer
+        error:
+          type: string
+        message:
+          type: string
+
+    ThresholdBoundsError:
+      allOf:
+        - $ref: '#/components/schemas/ApiError'
+        - type: object
+          properties:
+            min:
+              type: number
+            max:
+              type: number
+            unit:
+              type: string

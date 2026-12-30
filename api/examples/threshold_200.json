@@ -1,0 +1,16 @@
+{
+  "configured": true,
+  "enabled": true,
+  "mode": "auto",
+  "led_on": true,
+  "updated_at_ms": 52400,
+  "updated_at": "2026-12-30T14:52:17Z",
+  "sensor_id": 0,
+  "sensor_name": "Luminosité",
+  "unit": "lux",
+  "threshold": 300.0,
+  "condition": "lt",
+  "hysteresis": 5.0,
+  "sensor": 0,
+  "val": 300.0
+}

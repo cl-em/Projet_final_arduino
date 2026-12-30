@@ -1,0 +1,43 @@
+{
+  "clock": {
+    "uptime_ms": 51080,
+    "clock_synced": false,
+    "timestamp": null
+  },
+  "sensors": [
+    {
+      "id": 0,
+      "type": "light",
+      "name": "Luminosité",
+      "unit": "lux",
+      "pin": 32,
+      "pos": 32,
+      "valid": false,
+      "status": "unavailable",
+      "min_threshold": 0.0,
+      "max_threshold": 100000.0,
+      "value": null,
+      "val": null,
+      "measured_at_ms": 51000,
+      "age_ms": 80,
+      "measured_at": null
+    },
+    {
+      "id": 1,
+      "type": "temperature",
+      "name": "Température",
+      "unit": "°C",
+      "pin": 33,
+      "pos": 33,
+      "valid": true,
+      "status": "ok",
+      "min_threshold": -40.0,
+      "max_threshold": 125.0,
+      "value": 23.1,
+      "val": 23.1,
+      "measured_at_ms": 51002,
+      "age_ms": 78,
+      "measured_at": null
+    }
+  ]
+}

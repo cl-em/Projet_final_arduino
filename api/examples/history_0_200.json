@@ -1,0 +1,34 @@
+{
+  "sensor_id": 0,
+  "type": "light",
+  "unit": "lux",
+  "sample_interval_ms": 5000,
+  "buffer_capacity": 360,
+  "total_buffered": 3,
+  "returned_count": 3,
+  "clock": {
+    "uptime_ms": 60120,
+    "clock_synced": true,
+    "timestamp": "2026-12-30T14:52:25Z"
+  },
+  "points": [
+    {
+      "valid": true,
+      "value": 520.1,
+      "measured_at_ms": 50000,
+      "measured_at": "2026-12-30T14:52:15Z"
+    },
+    {
+      "valid": false,
+      "value": null,
+      "measured_at_ms": 55000,
+      "measured_at": "2026-12-30T14:52:20Z"
+    },
+    {
+      "valid": true,
+      "value": 180.4,
+      "measured_at_ms": 60000,
+      "measured_at": "2026-12-30T14:52:25Z"
+    }
+  ]
+}

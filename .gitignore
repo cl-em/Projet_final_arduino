@@ -1,0 +1,27 @@
+# PlatformIO / Build artifacts
+.pio/
+.pioenvs/
+.piolibdeps/
+build/
+cmake-build-*/
+*.exe
+*.obj
+*.o
+*.pdb
+*.ilk
+*.bin
+*.elf
+*.map
+
+# Secrets & local Wi-Fi credentials (NEVER commit secrets - Rubric §5.2 & §6.2)
+src/config/wifi_config.h
+src/config/wifiConfig.h
+*.env
+.env*
+
+# IDE / OS metadata
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db

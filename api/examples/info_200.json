@@ -1,0 +1,83 @@
+{
+  "name": "TTGO-IoT-Supervision",
+  "version": "1.0.0",
+  "board": "LilyGO TTGO T-Display (ESP32)",
+  "hostname": "ttgo.local",
+  "network_mode": "STA",
+  "ssid": "MonReseauLocal",
+  "ip": "192.168.1.50",
+  "rssi_dbm": -54,
+  "free_heap_bytes": 218432,
+  "clock": {
+    "uptime_ms": 45210,
+    "clock_synced": true,
+    "timestamp": "2026-12-30T14:52:10Z"
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/info",
+      "description": "Informations systeme, reseau, horloge et catalogue des routes"
+    },
+    {
+      "method": "GET",
+      "path": "/api/sensors",
+      "description": "Liste tous les capteurs connectes avec mesures datees et validite"
+    },
+    {
+      "method": "GET",
+      "path": "/api/sensors/{id}",
+      "description": "Detail, bornes, validite et statistiques d'un capteur specifique"
+    },
+    {
+      "method": "GET",
+      "path": "/api/sensors/{id}/history",
+      "description": "Historique circulaire autonome des mesures d'un capteur (Bonus G1)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/led",
+      "description": "Lit l'etat actuel et le mode (manual/auto) de la LED"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/led",
+      "description": "Commande idempotente de la LED via corps JSON {\"on\": true|false}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/led/on",
+      "description": "Allume la LED (idempotent, bascule en mode manuel) et renvoie l'etat confirme"
+    },
+    {
+      "method": "POST",
+      "path": "/api/led/off",
+      "description": "Eteint la LED (idempotent, bascule en mode manuel) et renvoie l'etat confirme"
+    },
+    {
+      "method": "POST",
+      "path": "/api/led/toggle",
+      "description": "Inverse l'etat de la LED (non idempotent) et renvoie l'etat confirme"
+    },
+    {
+      "method": "GET",
+      "path": "/api/threshold",
+      "description": "Lit la configuration courante du seuil automatique"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/threshold",
+      "description": "Configure et valide un seuil de declenchement automatique"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/threshold",
+      "description": "Desactive et supprime le seuil automatique (retour au mode manuel)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/status",
+      "description": "Instantane complet atomique (horloge, capteurs, LED et seuil)"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "status": 404,
+  "error": "sensor_not_found",
+  "message": "Aucun capteur ne correspond a cet identifiant."
+}
